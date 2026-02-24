@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twisted Caesar Cipher - Tubigon Tech Guardian</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0a0a;
+            color: #00ffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        h2 {
+            text-align: center;
+            color: #00ffff;
+            margin-bottom: 40px;
+            font-size: 36px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #00ffff;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: row;
+            /* Keeps cards side-by-side */
+            justify-content: center;
+            align-items: flex-start;
+            gap: 50px;
+            /* Increased spacing between cards */
+            width: 100%;
+            max-width: 1000px;
+            flex-wrap: wrap;
+            /* Allows stacking only on small mobile screens */
+        }
+        
+        .card {
+            background-color: #1a1a1a;
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 30px;
+            flex: 1;
+            /* Allows cards to grow equally */
+            min-width: 320px;
+            /* Prevents cards from getting too thin */
+            max-width: 400px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4);
+        }
+        
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 24px;
+            border-bottom: 1px solid #00ffff50;
+            padding-bottom: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        input {
+            padding: 14px;
+            width: 100%;
+            box-sizing: border-box;
+            /* Crucial for padding/width alignment */
+            font-size: 16px;
+            border: 1px solid #00ffff;
+            border-radius: 8px;
+            background-color: #000;
+            color: #00ffff;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+        
+        input:focus {
+            border: 2px solid #fff;
+            box-shadow: 0 0 10px #00ffff;
+        }
+        
+        button {
+            padding: 14px;
+            width: 100%;
+            font-size: 18px;
+            font-weight: bold;
+            border: 1px solid #00ffff;
+            border-radius: 8px;
+            background-color: #00ffff;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        
+        button:hover {
+            background-color: #000;
+            color: #00ffff;
+            box-shadow: 0 0 15px #00ffff;
+        }
+        
+        .output {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #333;
+        }
+        
+        .label {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #888;
+            text-transform: uppercase;
+        }
+        
+        .value {
+            color: #fff;
+            min-height: 40px;
+            word-wrap: break-word;
+            background-color: #000;
+            padding: 12px;
+            border: 1px dashed #00ffff;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Twisted Caesar Cipher</h2>
+
+    <div class="container">
+        <div class="card">
+            <h3>Encryption</h3>
+            <div class="input-group">
+                <input type="text" id="encryptInput" placeholder="Enter message to encrypt...">
+            </div>
+            <button onclick="encryptMessage()">Encrypt</button>
+
+            <div class="output">
+                <div class="label">Pattern:</div>
+                <div style="font-size: 13px; margin-bottom: 15px;">Alt Shift (+3/-3) &bull; Word Reverse &bull; Vowel Map</div>
+
+                <div class="label">Resulting Ciphertext:</div>
+                <div class="value" id="encryptOutput">Waiting for input...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Decryption</h3>
+            <div class="input-group">
+                <input type="text" id="decryptInput" placeholder="Enter message to decrypt...">
+            </div>
+            <button onclick="decryptMessage()">Decrypt</button>
+
+            <div class="output">
+                <div class="label">Method:</div>
+                <div style="font-size: 13px; margin-bottom: 15px;">Inverse Twist Logic</div>
+
+                <div class="label">Resulting Plaintext:</div>
+                <div class="value" id="decryptOutput">Waiting for input...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const vowelMap = {
+            'a': '1',
+            'e': '2',
+            'i': '3',
+            'o': '4',
+            'u': '5',
+            'A': '1',
+            'E': '2',
+            'I': '3',
+            'O': '4',
+            'U': '5'
+        };
+        const reverseVowelMap = {
+            '1': 'a',
+            '2': 'e',
+            '3': 'i',
+            '4': 'o',
+            '5': 'u'
+        };
+
+        function caesarAlternatingTwistEncrypt(message) {
+            let words = message.split(" ");
+            let cipheredWords = [];
+
+            for (let w = 0; w < words.length; w++) {
+                let word = words[w];
+                let ciphered = "";
+
+                for (let i = 0; i < word.length; i++) {
+                    let char = word[i];
+                    let shift = (i % 2 === 0) ? 3 : -3;
+
+                    if ((char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z')) {
+                        let base = (char >= 'A' && char <= 'Z') ? 65 : 97;
+                        let shifted = String.fromCharCode(((char.charCodeAt(0) - base + shift + 26) % 26) + base);
+                        ciphered += vowelMap[shifted] ? vowelMap[shifted] : shifted;
+                    } else {
+                        ciphered += char;
+                    }
+                }
+                cipheredWords.push(ciphered);
+            }
+            return cipheredWords.reverse().join(" ");
+        }
+
+        function caesarAlternatingTwistDecrypt(message) {
+            let words = message.split(" ").reverse();
+            let decipheredWords = [];
+
+            for (let w = 0; w < words.length; w++) {
+                let word = words[w];
+                let deciphered = "";
+
+                for (let i = 0; i < word.length; i++) {
+                    let char = word[i];
+                    if (reverseVowelMap[char]) {
+                        char = reverseVowelMap[char];
+                    }
+
+                    let shift = (i % 2 === 0) ? -3 : 3;
+
+                    if ((char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z')) {
+                        let base = (char >= 'A' && char <= 'Z') ? 65 : 97;
+                        let shifted = String.fromCharCode(((char.charCodeAt(0) - base + shift + 26) % 26) + base);
+                        deciphered += shifted;
+                    } else {
+                        deciphered += char;
+                    }
+                }
+                decipheredWords.push(deciphered);
+            }
+            return decipheredWords.join(" ");
+        }
+
+        function encryptMessage() {
+            let message = document.getElementById("encryptInput").value.trim();
+            if (!message) {
+                alert("Please enter a message.");
+                return;
+            }
+            document.getElementById("encryptOutput").innerText = caesarAlternatingTwistEncrypt(message);
+        }
+
+        function decryptMessage() {
+            let message = document.getElementById("decryptInput").value.trim();
+            if (!message) {
+                alert("Please enter a message.");
+                return;
+            }
+            document.getElementById("decryptOutput").innerText = caesarAlternatingTwistDecrypt(message);
+        }
+    </script>
+</body>
+
+</html>
